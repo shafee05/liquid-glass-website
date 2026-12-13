@@ -1,134 +1,306 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Liquid Glass — an interactive glass lens that bends and magnifies the scene as you drag it."><title>Liquid Glass — Glass that bends light</title>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Liquid Glass — an interactive glass lens that bends and magnifies the scene as you drag it.">
+<title>Liquid Glass — Glass that bends light</title>
 <style>
-*{margin:0;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
-html,body{width:100%;height:100%;overflow:hidden;background:#06231c;color:#fff}#viewport{position:fixed;inset:0;overflow:hidden}.stage{transform-origin:top left}
-.stage{position:relative;width:1600px;height:1000px;overflow:hidden}
+*{margin:0;box-sizing:border-box;font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{min-height:100dvh;background:#06231c;color:#fff;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #8ff5d2;outline-offset:3px}
+.scene{position:relative;min-height:100dvh;overflow:hidden;padding:calc(18px + env(safe-area-inset-top)) clamp(16px,4vw,64px) calc(24px + env(safe-area-inset-bottom))}
 .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-nav{position:absolute;top:34px;left:50%;transform:translateX(-50%);width:920px;height:78px;border-radius:999px;display:flex;align-items:center;gap:36px;padding:0 16px 0 34px;z-index:5;
- background:rgba(255,255,255,.14);backdrop-filter:blur(6px) saturate(1.5);border:1px solid rgba(255,255,255,.45);
- box-shadow:inset 0 1.5px 1px rgba(255,255,255,.85),0 24px 55px rgba(0,20,14,.42)}
-.logo{font-weight:850;letter-spacing:.1em;font-size:20px}.logo i{color:#8ff5d2;font-style:normal}
-nav a{font-weight:650}nav .sp{flex:1}.navbtn{background:rgba(255,255,255,.94);color:#07332a;border-radius:999px;padding:13px 24px;font-weight:800}
-.hero{position:absolute;left:70px;top:210px;width:680px;z-index:4}
-.kicker{letter-spacing:.34em;font-size:14px;font-weight:850;text-shadow:0 2px 14px rgba(0,0,0,.85)}
-h1{font-size:100px;line-height:.97;letter-spacing:-.035em;margin:16px 0 20px;font-weight:850;text-shadow:0 4px 34px rgba(0,30,20,.55)}
-.hero p{font-size:23px;line-height:1.45;width:580px;text-shadow:0 2px 18px rgba(0,30,20,.8)}
-.card{position:absolute;right:64px;top:178px;width:472px;border-radius:44px;padding:36px 38px;z-index:5;
- background:rgba(255,255,255,.13);backdrop-filter:blur(7px) saturate(1.6);border:1px solid rgba(255,255,255,.45);
- box-shadow:inset 0 1.5px 1px rgba(255,255,255,.85),0 24px 55px rgba(0,20,14,.42)}
-.card small{letter-spacing:.28em;font-weight:850;font-size:13px;color:#d6fff0}
-.card h2{font-size:40px;margin:10px 0 8px}.card p{line-height:1.5;font-size:17px}
-.row{display:flex;justify-content:space-between;align-items:center;margin-top:26px;padding-top:24px;border-top:1px solid rgba(255,255,255,.45);font-weight:750;font-size:18px}
-.switch{cursor:pointer;width:104px;height:60px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);position:relative}
-.knob{position:absolute;right:7px;top:7px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#eafff6 55%,#b9f4dd);box-shadow:0 5px 16px rgba(0,0,0,.38)}
-.dock{position:absolute;left:50%;transform:translateX(-50%);bottom:52px;border-radius:999px;padding:12px;display:flex;align-items:center;gap:14px;z-index:5;
- background:rgba(255,255,255,.13);backdrop-filter:blur(7px) saturate(1.6);border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.85),0 24px 55px rgba(0,20,14,.42)}
-.seg{display:flex;gap:4px;background:rgba(4,32,24,.28);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px}
-.seg span{cursor:pointer;white-space:nowrap;padding:11px 24px;border-radius:999px;font-weight:750;font-size:16px;color:#eafff5}
-.seg span.on{background:rgba(255,255,255,.95);color:#07332a;box-shadow:0 6px 18px rgba(0,20,14,.35)}
-.try{cursor:pointer;white-space:nowrap;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:16px 28px;font-weight:800;font-size:16px;box-shadow:inset 0 1.5px 1px rgba(255,255,255,.85)}
-.search{white-space:nowrap;display:flex;align-items:center;gap:10px;background:rgba(4,32,24,.30);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:15px 24px;color:#d6fff0;font-weight:650;font-size:15px}
-.slider{display:flex;align-items:center;gap:12px;padding:0 10px;font-weight:750;font-size:14px;color:#eafff5}
-.track{cursor:pointer;width:150px;height:8px;border-radius:999px;background:rgba(255,255,255,.35);position:relative}
-.fill{position:absolute;left:0;top:0;bottom:0;width:74%;border-radius:999px;background:linear-gradient(90deg,#8ff5d2,#34d399)}
-.thumb{position:absolute;left:74%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#eafff6 55%,#b9f4dd);box-shadow:0 5px 16px rgba(0,0,0,.38)}
-/* Drag lens: clipped, magnified+offset backdrop inside = refraction simulation */
-.lens{cursor:grab;touch-action:none;position:absolute;width:252px;height:252px;border-radius:50%;z-index:8;overflow:hidden;will-change:left,top;
- border:1.5px solid rgba(255,255,255,.65);
- box-shadow:inset 0 3px 3px rgba(255,255,255,.95),inset 0 -14px 28px rgba(255,255,255,.28),inset 14px 0 28px rgba(255,255,255,.22),inset -16px 0 30px rgba(0,40,30,.35),0 34px 70px rgba(0,20,14,.55)}
-.lens img{position:absolute;width:1600px;height:1000px;object-fit:cover;will-change:transform;filter:saturate(1.35) contrast(1.06)}
-.lens .rim{position:absolute;inset:0;border-radius:50%;background:
- radial-gradient(circle at 30% 22%,rgba(255,255,255,.55),rgba(255,255,255,0) 34%),
- radial-gradient(circle at 78% 84%,rgba(140,255,220,.35),rgba(255,255,255,0) 42%),
- radial-gradient(circle,rgba(255,255,255,0) 58%,rgba(255,255,255,.28) 86%,rgba(0,30,22,.28) 100%)}
-.lens span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-weight:850;letter-spacing:.22em;font-size:14px;text-shadow:0 2px 12px rgba(0,0,0,.7)}
-.cursor{position:absolute;z-index:10;width:42px;height:42px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
-.caption{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:9;background:rgba(4,32,24,.74);color:#eafff5;padding:10px 22px;border-radius:999px;font-size:15px;font-weight:650}
-</style></head><body><div id="viewport"><div class="stage" id="stage">
-<img class="bg" src="assets/backdrop.jpg">
-<nav><div class="logo">LIQUID<i>●</i>GLASS</div><a>Overview</a><a>Controls</a><a>Materials</a><div class="sp"></div><span class="navbtn">Get started</span></nav>
-<section class="hero"><div class="kicker">DRAG THE LENS</div><h1>Glass that<br>bends light.</h1>
-<p>Grab the lens and drag it across the leaves, flowers and water. The backdrop bends and magnifies inside it as it moves.</p></section>
-<aside class="card"><small>CONTROL CARD</small><h2>Tropical scene</h2><p>Controls stay glassy while the lens travels over them.</p>
-<div class="row"><span>Refraction</span><div class="switch"><div class="knob"></div></div></div>
-<div class="row"><span>IOR 1.55</span><span>74%</span></div></aside>
-<div class="dock"><div class="seg"><span class="on">Clear</span><span>Tinted</span><span>Frosted</span></div><div class="try">Try the controls →</div><div class="search">⌕&nbsp; Search materials</div><div class="slider"><span>Depth</span><div class="track"><div class="fill"></div><div class="thumb"></div></div><span>74%</span></div></div>
-<div class="lens" id="lens"><img id="lensImg" src="assets/backdrop.jpg"><div class="rim"></div><span>DRAG LENS</span></div>
-<svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M5 3l14 7-6.5 1.5L9 18z" fill="#fff" stroke="#07332a" stroke-width="1.6"/></svg>
-<div class="caption">Drag the lens — refraction moves with it</div>
-</div></div><script>
-const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const stage=$('stage'),lens=$('lens'),lensImg=$('lensImg'),cursor=$('cursor');
-const W=1600,H=1000,R=126;
-let scale=1,depth=0.74,refraction=true,mode='Clear';
-let x=864,y=560,dragging=false,offX=0,offY=0,lastX=x,lastY=y,vel=0;
-
-function fit(){
-  scale=Math.max(innerWidth/W,innerHeight/H);
-  stage.style.transform=`translate(${(innerWidth-W*scale)/2}px,${(innerHeight-H*scale)/2}px) scale(${scale})`;
+.scrim{position:absolute;inset:0;background:linear-gradient(100deg,rgba(2,26,20,.42),transparent 55%),linear-gradient(to top,rgba(2,26,20,.45),transparent 45%)}
+.glass{background:rgba(255,255,255,.14);backdrop-filter:blur(8px) saturate(1.55);-webkit-backdrop-filter:blur(8px) saturate(1.55);border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.85),0 24px 55px rgba(0,20,14,.42)}
+nav{position:relative;z-index:20;max-width:980px;margin:0 auto;border-radius:999px;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 24px;flex-wrap:wrap}
+.logo{font-weight:850;letter-spacing:.08em;font-size:18px;padding-right:10px;white-space:nowrap}.logo i{color:#8ff5d2;font-style:normal}
+.navlink{font-weight:650;padding:10px 16px;border-radius:999px;transition:background .25s}
+.navlink:hover,.navlink.active{background:rgba(255,255,255,.28)}
+nav .sp{flex:1}
+.navbtn{background:rgba(255,255,255,.95);color:#07332a;border-radius:999px;padding:12px 24px;font-weight:800;transition:transform .2s}
+.navbtn:active{transform:scale(.96)}
+main{position:relative;z-index:10;max-width:1500px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);gap:28px;align-items:start;padding-top:clamp(36px,7vh,84px)}
+.hero{padding-left:clamp(0px,1vw,12px)}
+.kicker{letter-spacing:.32em;font-size:13px;font-weight:850;text-shadow:0 2px 14px rgba(0,0,0,.85)}
+h1{font-size:clamp(52px,7.2vw,104px);line-height:.97;letter-spacing:-.035em;margin:16px 0 20px;font-weight:850;text-shadow:0 4px 34px rgba(0,30,20,.55)}
+.hero p{font-size:clamp(17px,1.6vw,23px);line-height:1.5;max-width:580px;text-shadow:0 2px 18px rgba(0,30,20,.85)}
+.status{margin-top:22px;display:inline-block;padding:12px 20px;border-radius:999px;font-weight:700;font-size:15px}
+.card{border-radius:36px;padding:30px 32px;scroll-margin-top:110px;transition:box-shadow .4s}
+.card.pulse{box-shadow:inset 0 1.5px 1px rgba(255,255,255,.85),0 0 0 4px rgba(143,245,210,.85),0 24px 55px rgba(0,20,14,.42)}
+.card small{letter-spacing:.26em;font-weight:850;font-size:12px;color:#d6fff0}
+.card h2{font-size:clamp(30px,3vw,40px);margin:10px 0 8px}
+.card p{line-height:1.55;font-size:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:22px;padding-top:20px;border-top:1px solid rgba(255,255,255,.45);font-weight:750;font-size:17px}
+.switch{width:96px;height:56px;flex:none;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);position:relative}
+.knob{position:absolute;top:6px;left:6px;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#eafff6 55%,#b9f4dd);box-shadow:0 5px 16px rgba(0,0,0,.38);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.switch[aria-checked="true"] .knob{transform:translateX(40px)}
+.materials{margin-top:22px;padding-top:20px;border-top:1px solid rgba(255,255,255,.45)}
+.materials h3{font-size:15px;letter-spacing:.14em;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{padding:11px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);font-weight:750;transition:all .25s}
+.chip.on{background:rgba(255,255,255,.96);color:#07332a}
+.chip[hidden]{display:none}
+.no-result{font-size:15px;opacity:.92;padding:6px 2px}
+.dockwrap{position:relative;z-index:20;display:flex;justify-content:center;margin-top:clamp(28px,5vh,56px)}
+.dock{border-radius:36px;padding:12px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;max-width:100%}
+.seg{display:flex;gap:4px;background:rgba(4,32,24,.30);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px}
+.seg button{white-space:nowrap;padding:11px 22px;border-radius:999px;font-weight:750;font-size:16px;color:#eafff5;transition:all .25s}
+.seg button.on{background:rgba(255,255,255,.96);color:#07332a;box-shadow:0 6px 18px rgba(0,20,14,.35)}
+.try{white-space:nowrap;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:14px 26px;font-weight:800;font-size:16px;box-shadow:inset 0 1.5px 1px rgba(255,255,255,.85)}
+.try:active{transform:scale(.96)}
+.searchbox{display:flex;align-items:center;gap:8px;background:rgba(4,32,24,.34);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 8px 6px 20px;min-height:56px}
+.searchbox span{font-size:19px}
+.searchbox input{background:none;border:0;outline:none;color:#fff;font:inherit;font-weight:650;width:150px;min-height:44px}
+.searchbox input::placeholder{color:#d6fff0;opacity:.9}
+.clear-search{width:44px;height:44px;flex:none;border-radius:50%;background:rgba(255,255,255,.2);font-weight:850;display:none}
+.clear-search.show{display:block}
+.slider{display:flex;align-items:center;gap:12px;padding:6px 12px;font-weight:750;font-size:15px}
+.track{width:150px;height:44px;position:relative;cursor:pointer;touch-action:none}
+.track:before{content:"";position:absolute;left:0;right:0;top:50%;height:8px;transform:translateY(-50%);border-radius:999px;background:rgba(255,255,255,.35)}
+.fill{position:absolute;left:0;top:50%;height:8px;transform:translateY(-50%);border-radius:999px;background:linear-gradient(90deg,#8ff5d2,#34d399)}
+.thumb{position:absolute;top:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#eafff6 55%,#b9f4dd);box-shadow:0 5px 16px rgba(0,0,0,.38)}
+.lens{cursor:grab;touch-action:none;position:absolute;width:240px;height:240px;border-radius:50%;z-index:15;overflow:hidden;will-change:left,top;border:1.5px solid rgba(255,255,255,.65);
+box-shadow:inset 0 3px 3px rgba(255,255,255,.95),inset 0 -14px 28px rgba(255,255,255,.28),inset 14px 0 28px rgba(255,255,255,.22),inset -16px 0 30px rgba(0,40,30,.35),0 34px 70px rgba(0,20,14,.55)}
+.lens:active{cursor:grabbing}
+.lens img{position:absolute;left:0;top:0;object-fit:cover;will-change:transform;pointer-events:none}
+.lens .rim{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.55),rgba(255,255,255,0) 34%),radial-gradient(circle at 78% 84%,rgba(140,255,220,.35),rgba(255,255,255,0) 42%),radial-gradient(circle,rgba(255,255,255,0) 58%,rgba(255,255,255,.28) 86%,rgba(0,30,22,.28) 100%)}
+.lens span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-weight:850;letter-spacing:.2em;font-size:13px;text-shadow:0 2px 12px rgba(0,0,0,.75);pointer-events:none}
+@media (max-width:900px){
+ main{grid-template-columns:1fr;padding-top:34px;gap:22px}
+ .card{order:2}
+ .lens{width:190px;height:190px}
 }
-function toStage(e){
-  const r=stage.getBoundingClientRect();
-  return [(e.clientX-r.left)/scale,(e.clientY-r.top)/scale];
+@media (max-width:560px){
+ .scene{padding-left:14px;padding-right:14px}
+ nav{border-radius:30px;padding:10px;gap:4px;justify-content:center}
+ .logo{width:100%;text-align:center;padding:6px 0 2px;font-size:17px}
+ .navlink{padding:10px 13px;font-size:15px}
+ .navbtn{padding:11px 18px}
+ main{padding-top:28px}
+ h1{font-size:54px}
+ .hero p{font-size:17px}
+ .card{padding:24px 22px;border-radius:30px}
+ .dock{border-radius:30px;width:100%;padding:12px 10px;gap:10px}
+ .seg{width:100%;justify-content:space-between}
+ .seg button{flex:1;padding:11px 8px;font-size:15px}
+ .try{flex:1}
+ .searchbox{flex:1 1 100%}
+ .searchbox input{flex:1;width:auto;min-width:0}
+ .slider{width:100%;justify-content:space-between}
+ .track{flex:1}
+ .lens{width:168px;height:168px}
+ .status{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style></head><body>
+<div class="scene" id="scene">
+<img class="bg" src="assets/backdrop.jpg" alt="">
+<div class="scrim"></div>
+<nav class="glass" aria-label="Main">
+ <div class="logo">LIQUID<i>●</i>GLASS</div>
+ <button class="navlink active" data-target="overview">Overview</button>
+ <button class="navlink" data-target="controls">Controls</button>
+ <button class="navlink" data-target="materials">Materials</button>
+ <div class="sp"></div>
+ <button class="navbtn" id="getStarted">Get started</button>
+</nav>
+<main>
+ <section class="hero" id="overview">
+  <div class="kicker">DRAG THE LENS</div>
+  <h1>Glass that<br>bends light.</h1>
+  <p>Grab the lens and drag it across the leaves, flowers and water. The backdrop bends and magnifies inside it as it moves.</p>
+  <div class="status glass" id="status" role="status">Clear glass · Depth 74% · Refraction on</div>
+ </section>
+ <aside class="card glass" id="controls">
+  <small>CONTROL CARD</small><h2 id="cardTitle">Tropical scene</h2>
+  <p id="cardText">Controls stay glassy while the lens travels over them.</p>
+  <div class="row"><span>Refraction</span>
+   <button class="switch" id="refractionToggle" role="switch" aria-checked="true" aria-label="Refraction"><span class="knob"></span></button></div>
+  <div class="row"><span id="iorLabel">IOR 1.55</span><span id="depthLabel">74%</span></div>
+  <div class="materials" id="materials">
+   <h3>MATERIALS</h3>
+   <div class="chips" id="chips"></div>
+   <p class="no-result" id="noResult" hidden>No material matches. Clear the search to see all.</p>
+  </div>
+ </aside>
+</main>
+<div class="dockwrap"><div class="dock glass">
+ <div class="seg" role="group" aria-label="Glass finish">
+  <button class="on" data-mode="Clear">Clear</button><button data-mode="Tinted">Tinted</button><button data-mode="Frosted">Frosted</button>
+ </div>
+ <button class="try" id="tryBtn">Try the controls →</button>
+ <label class="searchbox"><span aria-hidden="true">⌕</span>
+  <input id="search" type="search" placeholder="Search materials" aria-label="Search materials" autocomplete="off">
+  <button class="clear-search" id="clearSearch" aria-label="Clear search">×</button>
+ </label>
+ <div class="slider"><span>Depth</span>
+  <div class="track" id="track" role="slider" tabindex="0" aria-label="Depth" aria-valuemin="0" aria-valuemax="100" aria-valuenow="74">
+   <div class="fill" id="fill"></div><div class="thumb" id="thumb"></div></div>
+  <span id="sliderLabel">74%</span></div>
+</div></div>
+<div class="lens" id="lens" tabindex="0" aria-label="Draggable glass lens. Use arrow keys to move.">
+ <img id="lensImg" src="assets/backdrop.jpg" alt=""><div class="rim"></div><span>DRAG LENS</span>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const scene=$('scene'),lens=$('lens'),lensImg=$('lensImg'),statusEl=$('status');
+let depth=.74,refraction=true,mode='Clear',material='Lagoon Clear';
+let x=0,y=0,dragging=false,offX=0,offY=0,lastX=0,lastY=0,vel=0,placed=false;
+
+const MATERIALS=[
+ {name:'Lagoon Clear',mode:'Clear',depth:.74,ior:'1.55',filter:'saturate(1.35) contrast(1.06)',text:'Clear lagoon glass. The scene stays bright and sharp inside the lens.'},
+ {name:'Emerald Tint',mode:'Tinted',depth:.62,ior:'1.48',filter:'saturate(1.65) hue-rotate(16deg) contrast(1.07)',text:'Emerald-tinted glass. Greens deepen as the lens travels.'},
+ {name:'Sea Frost',mode:'Frosted',depth:.48,ior:'1.40',filter:'blur(3px) saturate(1.2)',text:'Sea-frosted glass. Soft, milky refraction over the water.'},
+ {name:'Hibiscus Glow',mode:'Tinted',depth:.86,ior:'1.60',filter:'saturate(1.8) hue-rotate(-14deg) contrast(1.08)',text:'Hibiscus glow. Warm colour and the strongest bend.'},
+ {name:'Deep Water',mode:'Clear',depth:.95,ior:'1.66',filter:'saturate(1.45) contrast(1.12) brightness(.96)',text:'Deep-water glass. Maximum depth and magnification.'},
+ {name:'Mist Pearl',mode:'Frosted',depth:.34,ior:'1.36',filter:'blur(4px) brightness(1.12) saturate(1.1)',text:'Mist pearl. A gentle frost with a soft pearl sheen.'}
+];
+let current=MATERIALS[0];
+
+function placeLens(){
+ const W=scene.clientWidth,H=scene.clientHeight,R=lens.offsetWidth/2;
+ if(!placed){x=W*(innerWidth<700?.70:.56);y=innerHeight*(innerWidth<700?.66:.60);placed=true}
+ x=clamp(x,R,W-R);y=clamp(y,R,H-R);
 }
 function render(){
-  lens.style.left=(x-R)+'px';lens.style.top=(y-R)+'px';
-  const mag=refraction?1+depth*0.38:1;
-  lensImg.style.transform=`translate(${R-x*mag}px,${R-y*mag}px) scale(${mag})`;
-  lensImg.style.transformOrigin='0 0';
-  lensImg.style.filter=mode==='Frosted'?'blur(3px) saturate(1.2)':mode==='Tinted'?'saturate(1.6) hue-rotate(18deg) contrast(1.06)':'saturate(1.35) contrast(1.06)';
-  // liquid squash from drag velocity
-  lens.style.transform=`scale(${1+Math.min(vel/900,0.05)},${1-Math.min(vel/1400,0.035)})`;
-  cursor.style.left=(x+8)+'px';cursor.style.top=(y+8)+'px';
-  cursor.style.opacity=dragging?1:0;
+ placeLens();
+ const W=scene.clientWidth,H=scene.clientHeight,R=lens.offsetWidth/2;
+ lens.style.left=(x-R)+'px';lens.style.top=(y-R)+'px';
+ lensImg.style.width=W+'px';lensImg.style.height=H+'px';
+ const mag=refraction?1+depth*.38:1;
+ lensImg.style.transformOrigin='0 0';
+ lensImg.style.transform=`translate(${R-x*mag}px,${R-y*mag}px) scale(${mag})`;
+ lensImg.style.filter=current.filter;
+ lens.style.transform=`scale(${1+Math.min(vel/900,.05)},${1-Math.min(vel/1400,.035)})`;
+ statusEl.textContent=`${material} · ${mode} · Depth ${Math.round(depth*100)}% · Refraction ${refraction?'on':'off'}`;
+ $('depthLabel').textContent=Math.round(depth*100)+'%';
+ $('sliderLabel').textContent=Math.round(depth*100)+'%';
+ $('fill').style.width=(depth*100)+'%';$('thumb').style.left=(depth*100)+'%';
+ $('track').setAttribute('aria-valuenow',Math.round(depth*100));
 }
+function setMode(m){
+ mode=m;
+ document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+ render();
+}
+function applyMaterial(m,announce=true){
+ current=m;material=m.name;depth=m.depth;
+ $('cardTitle').textContent=m.name;$('cardText').textContent=m.text;
+ $('iorLabel').textContent='IOR '+m.ior;
+ document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.name===m.name));
+ setMode(m.mode);
+ if(announce)pulseCard();
+}
+function pulseCard(){const c=$('controls');c.classList.add('pulse');setTimeout(()=>c.classList.remove('pulse'),900)}
+
+// material chips
+const chips=$('chips');
+MATERIALS.forEach(m=>{
+ const b=document.createElement('button');b.className='chip';b.textContent=m.name;b.dataset.name=m.name;
+ b.addEventListener('click',()=>applyMaterial(m));chips.appendChild(b);
+});
+applyMaterial(MATERIALS[0],false);
+
+// lens drag (touch + mouse, no page scroll while dragging)
 lens.addEventListener('pointerdown',e=>{
-  const[px,py]=toStage(e);offX=x-px;offY=y-py;dragging=true;
-  lens.setPointerCapture(e.pointerId);lens.style.cursor='grabbing';e.preventDefault();
+ const r=scene.getBoundingClientRect();
+ offX=x-(e.clientX-r.left);offY=y-(e.clientY-r.top);dragging=true;
+ lens.setPointerCapture(e.pointerId);e.preventDefault();
 });
 lens.addEventListener('pointermove',e=>{
-  if(!dragging)return;
-  const[px,py]=toStage(e);
-  x=clamp(px+offX,R,W-R);y=clamp(py+offY,R,H-R);
-  vel=Math.hypot(x-lastX,y-lastY)*8;lastX=x;lastY=y;render();
+ if(!dragging)return;
+ const r=scene.getBoundingClientRect(),R=lens.offsetWidth/2;
+ x=clamp(e.clientX-r.left+offX,R,scene.clientWidth-R);
+ y=clamp(e.clientY-r.top+offY,R,scene.clientHeight-R);
+ vel=Math.hypot(x-lastX,y-lastY)*8;lastX=x;lastY=y;render();
 });
-const endDrag=()=>{dragging=false;lens.style.cursor='grab';vel=0;render()};
+const endDrag=()=>{dragging=false;vel=0;render()};
 lens.addEventListener('pointerup',endDrag);
 lens.addEventListener('pointercancel',endDrag);
+lens.addEventListener('keydown',e=>{
+ const step=e.shiftKey?40:16,R=lens.offsetWidth/2;let used=true;
+ if(e.key==='ArrowLeft')x-=step;else if(e.key==='ArrowRight')x+=step;
+ else if(e.key==='ArrowUp')y-=step;else if(e.key==='ArrowDown')y+=step;else used=false;
+ if(used){x=clamp(x,R,scene.clientWidth-R);y=clamp(y,R,scene.clientHeight-R);e.preventDefault();render()}
+});
 
-// segmented control: Clear / Tinted / Frosted
-document.querySelectorAll('.seg span').forEach(s=>s.addEventListener('click',()=>{
-  document.querySelectorAll('.seg span').forEach(o=>o.classList.remove('on'));
-  s.classList.add('on');mode=s.textContent.trim();render();
+// nav: scroll to + highlight the section, mark active
+document.querySelectorAll('.navlink').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.navlink').forEach(o=>o.classList.remove('active'));
+ b.classList.add('active');
+ const t=$(b.dataset.target);
+ t.scrollIntoView({behavior:'smooth',block:b.dataset.target==='overview'?'start':'center'});
+ if(b.dataset.target!=='overview')pulseCard();
+ statusEl.textContent=b.textContent+' — '+statusEl.textContent.split('— ').pop();
+}));
+// Get started: bring lens centre-stage and demo the bend
+function demoLens(){
+ const W=scene.clientWidth,H=scene.clientHeight;
+ const x0=x,y0=y,cx=W/2,cy=H*(innerWidth<700?.45:.55),t0=performance.now();
+ (function anim(t){
+  const u=Math.min((t-t0)/1600,1),e=1-Math.pow(1-u,3),s=Math.sin(u*Math.PI);
+  x=x0+(cx-x0)*e+Math.sin(u*Math.PI*2)*Math.min(220,W*.22)*s;
+  y=y0+(cy-y0)*e-Math.sin(u*Math.PI)*90;vel=s*60;render();
+  if(u<1)requestAnimationFrame(anim);else{x=cx;y=cy;vel=0;render()}
+ })(t0);
+}
+$('getStarted').addEventListener('click',()=>{
+ document.querySelectorAll('.navlink').forEach(o=>o.classList.toggle('active',o.dataset.target==='overview'));
+ window.scrollTo({top:0,behavior:'smooth'});demoLens();
+ statusEl.textContent='Drag the lens — or use the controls below';
+});
+$('tryBtn').addEventListener('click',()=>{
+ demoLens();pulseCard();
+ document.querySelector('.dock').scrollIntoView({behavior:'smooth',block:'nearest'});
+ statusEl.textContent='Try Clear, Tinted, Frosted — then drag the Depth slider';
+});
+
+// segmented finish
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{
+ const match=MATERIALS.find(m=>m.mode===b.dataset.mode&&m.name===material)||MATERIALS.find(m=>m.mode===b.dataset.mode);
+ applyMaterial(match);
 }));
 // refraction toggle
-const sw=document.querySelector('.switch'),knob=document.querySelector('.knob');
-sw.addEventListener('click',()=>{
-  refraction=!refraction;
-  knob.style.right=refraction?'7px':'auto';knob.style.left=refraction?'auto':'7px';
-  render();
+$('refractionToggle').addEventListener('click',e=>{
+ refraction=!refraction;
+ e.currentTarget.setAttribute('aria-checked',String(refraction));render();
 });
-// depth slider (click / drag on track)
-const track=document.querySelector('.track'),fill=document.querySelector('.fill'),thumb=document.querySelector('.thumb');
-const pctLabels=[...document.querySelectorAll('.slider span:last-child,.row span:last-child')];
-function setDepth(v){
-  depth=clamp(v,0,1);
-  fill.style.width=(depth*100)+'%';thumb.style.left=(depth*100)+'%';
-  pctLabels.forEach(el=>{if(/%$/.test(el.textContent))el.textContent=Math.round(depth*100)+'%'});
-  render();
-}
-let sliding=false;
-const slideTo=e=>{const r=track.getBoundingClientRect();setDepth((e.clientX-r.left)/r.width)};
-track.addEventListener('pointerdown',e=>{sliding=true;track.setPointerCapture(e.pointerId);slideTo(e)});
+// depth slider: pointer + keyboard
+const track=$('track');let sliding=false;
+const slideTo=e=>{const r=track.getBoundingClientRect();depth=clamp((e.clientX-r.left)/r.width,0,1);render()};
+track.addEventListener('pointerdown',e=>{sliding=true;track.setPointerCapture(e.pointerId);slideTo(e);e.preventDefault()});
 track.addEventListener('pointermove',e=>{if(sliding)slideTo(e)});
 track.addEventListener('pointerup',()=>sliding=false);
-// "Try the controls" nudges the lens so visitors see the refraction move
-document.querySelector('.try').addEventListener('click',()=>{
-  const t0=performance.now(),x0=x,y0=y;
-  (function anim(t){const u=Math.min((t-t0)/1400,1),s=Math.sin(u*Math.PI);
-    x=x0+Math.sin(u*Math.PI*2)*260*s;y=y0-Math.sin(u*Math.PI)*140;vel=s*60;render();
-    if(u<1)requestAnimationFrame(anim);else{x=x0;y=y0;vel=0;render()}})(t0);
+track.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowDown')depth=clamp(depth-.05,0,1);
+ else if(e.key==='ArrowRight'||e.key==='ArrowUp')depth=clamp(depth+.05,0,1);else return;
+ e.preventDefault();render();
 });
-addEventListener('resize',()=>{fit();render()});
-fit();render();
+// search: filters material chips live; Enter picks first match
+const search=$('search'),clearBtn=$('clearSearch');
+function runSearch(){
+ const q=search.value.trim().toLowerCase();let visible=0;
+ document.querySelectorAll('.chip').forEach(c=>{
+  const show=!q||c.dataset.name.toLowerCase().includes(q);
+  c.hidden=!show;if(show)visible++;
+ });
+ $('noResult').hidden=visible>0;
+ clearBtn.classList.toggle('show',!!q);
+ if(q)statusEl.textContent=visible?visible+' material'+(visible>1?'s':'')+' match “'+search.value.trim()+'”':'No material matches “'+search.value.trim()+'”';
+}
+search.addEventListener('input',runSearch);
+search.addEventListener('focus',()=>$('materials').scrollIntoView({behavior:'smooth',block:'center'}));
+search.addEventListener('keydown',e=>{
+ if(e.key==='Enter'){
+  const first=[...document.querySelectorAll('.chip')].find(c=>!c.hidden);
+  if(first){applyMaterial(MATERIALS.find(m=>m.name===first.dataset.name));first.focus()}
+ }
+});
+clearBtn.addEventListener('click',()=>{search.value='';runSearch();render();search.focus()});
+
+addEventListener('resize',render);
+render();
 </script></body></html>
