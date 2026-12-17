@@ -20,7 +20,7 @@ nav{position:relative;z-index:20;max-width:980px;margin:0 auto;border-radius:999
 .navlink:hover,.navlink.active{background:rgba(255,255,255,.28)}
 nav .sp{flex:1}
 .navbtn{background:rgba(255,255,255,.95);color:#07332a;border-radius:999px;padding:12px 24px;font-weight:800;transition:transform .2s}
-.navbtn:active{transform:scale(.96)}
+.navbtn:active{transform:scale(.97)}
 main{position:relative;z-index:10;max-width:1500px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);gap:28px;align-items:start;padding-top:clamp(36px,7vh,84px)}
 .hero{padding-left:clamp(0px,1vw,12px)}
 .kicker{letter-spacing:.32em;font-size:13px;font-weight:850;text-shadow:0 2px 14px rgba(0,0,0,.85)}
@@ -49,7 +49,7 @@ h1{font-size:clamp(52px,7.2vw,104px);line-height:.97;letter-spacing:-.035em;marg
 .seg button{white-space:nowrap;padding:11px 22px;border-radius:999px;font-weight:750;font-size:16px;color:#eafff5;transition:all .25s}
 .seg button.on{background:rgba(255,255,255,.96);color:#07332a;box-shadow:0 6px 18px rgba(0,20,14,.35)}
 .try{white-space:nowrap;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:14px 26px;font-weight:800;font-size:16px;box-shadow:inset 0 1.5px 1px rgba(255,255,255,.85)}
-.try:active{transform:scale(.96)}
+.try:active{transform:scale(.97)}
 .searchbox{display:flex;align-items:center;gap:8px;background:rgba(4,32,24,.34);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 8px 6px 20px;min-height:56px}
 .searchbox span{font-size:19px}
 .searchbox input{background:none;border:0;outline:none;color:#fff;font:inherit;font-weight:650;width:150px;min-height:44px}
@@ -93,9 +93,36 @@ box-shadow:inset 0 3px 3px rgba(255,255,255,.95),inset 0 -14px 28px rgba(255,255
  .lens{width:168px;height:168px}
  .status{font-size:14px}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+button{transition:transform .16s ease,background .22s ease,color .22s ease}button:active{transform:scale(.97)}
+.chip{animation:rise .22s ease both;animation-delay:calc(var(--i,0)*30ms)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes shimmer{to{background-position:-200% 0}}
+.skeleton{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:linear-gradient(100deg,rgba(6,35,28,.92) 40%,rgba(143,245,210,.18) 50%,rgba(6,35,28,.92) 60%);background-size:200% 100%;animation:shimmer 1.2s linear infinite;transition:opacity .14s ease;font-weight:800;letter-spacing:.24em}
+.skeleton.done{opacity:0;pointer-events:none}
+.card .swap{transition:opacity .22s ease,transform .22s ease}
+.card.swapping .swap{opacity:.25;transform:translateY(5px);transition-duration:.14s}
+.lens img{transition:filter .22s ease}
+.searchbox{transition:box-shadow .22s ease,border-color .22s ease}
+.searchbox:focus-within{border-color:#8ff5d2;box-shadow:0 0 0 3px rgba(143,245,210,.45)}
+.no-result:not([hidden]){animation:rise .22s ease both}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+/* Visual UX 18 audit (17 Dec): simultaneous contrast on photo, tabular
+   figures, balanced headings, hanging punctuation, divider weight,
+   focal crop, optical centering of tracked lens label + search icon. */
+body{font-kerning:normal;font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty;hanging-punctuation:first last}
+.bg{object-position:50% 42%}
+.scrim{background:linear-gradient(100deg,rgba(2,26,20,.55),transparent 58%),linear-gradient(to top,rgba(2,26,20,.52),transparent 48%)}
+.glass{background:linear-gradient(160deg,rgba(4,38,28,.20),rgba(255,255,255,.10))}
+.card h2,.card p{text-shadow:0 1px 12px rgba(0,30,20,.55)}
+.row,.materials{border-top-color:rgba(255,255,255,.28)}
+.lens span{text-indent:.2em}
+.searchbox span{font-size:22px;font-weight:850;line-height:1;transform:translateY(-1px)}
+.searchbox input{width:172px}
+.clear-search{line-height:1;padding-bottom:2px}
 </style></head><body>
-<div class="scene" id="scene">
+<div class="scene" id="scene"><div class="skeleton" id="skeleton" aria-hidden="true">LIQUID GLASS</div>
 <img class="bg" src="assets/backdrop.jpg" alt="">
 <div class="scrim"></div>
 <nav class="glass" aria-label="Main">
@@ -114,8 +141,8 @@ box-shadow:inset 0 3px 3px rgba(255,255,255,.95),inset 0 -14px 28px rgba(255,255
   <div class="status glass" id="status" role="status">Clear glass · Depth 74% · Refraction on</div>
  </section>
  <aside class="card glass" id="controls">
-  <small>CONTROL CARD</small><h2 id="cardTitle">Tropical scene</h2>
-  <p id="cardText">Controls stay glassy while the lens travels over them.</p>
+  <small>CONTROL CARD</small><div class="swap"><h2 id="cardTitle">Tropical scene</h2>
+  <p id="cardText">Controls stay glassy while the lens travels over them.</p></div>
   <div class="row"><span>Refraction</span>
    <button class="switch" id="refractionToggle" role="switch" aria-checked="true" aria-label="Refraction"><span class="knob"></span></button></div>
   <div class="row"><span id="iorLabel">IOR 1.55</span><span id="depthLabel">74%</span></div>
@@ -187,6 +214,10 @@ function setMode(m){
  render();
 }
 function applyMaterial(m,announce=true){
+ if(announce&&current&&m.name!==current.name&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const c=$('controls');c.classList.add('swapping');
+  setTimeout(()=>{c.classList.remove('swapping');applyMaterial(m,false);pulseCard()},140);return;
+ }
  current=m;material=m.name;depth=m.depth;
  $('cardTitle').textContent=m.name;$('cardText').textContent=m.text;
  $('iorLabel').textContent='IOR '+m.ior;
@@ -199,7 +230,7 @@ function pulseCard(){const c=$('controls');c.classList.add('pulse');setTimeout((
 // material chips
 const chips=$('chips');
 MATERIALS.forEach(m=>{
- const b=document.createElement('button');b.className='chip';b.textContent=m.name;b.dataset.name=m.name;
+ const b=document.createElement('button');b.className='chip';b.style.setProperty('--i',chips.children.length);b.textContent=m.name;b.dataset.name=m.name;
  b.addEventListener('click',()=>applyMaterial(m));chips.appendChild(b);
 });
 applyMaterial(MATERIALS[0],false);
@@ -301,6 +332,8 @@ search.addEventListener('keydown',e=>{
 });
 clearBtn.addEventListener('click',()=>{search.value='';runSearch();render();search.focus()});
 
+const bgImg=document.querySelector('.bg'),hideSkel=()=>$('skeleton').classList.add('done');
+bgImg.complete?hideSkel():bgImg.addEventListener('load',hideSkel);setTimeout(hideSkel,2500);
 addEventListener('resize',render);
 render();
 </script></body></html>
