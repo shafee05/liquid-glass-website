@@ -1,0 +1,4 @@
+Contact: https://github.com/shafee05
+Expires: 2027-12-26T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://shafee05.github.io/liquid-glass-website/.well-known/security.txt
