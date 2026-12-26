@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shafee05.github.io/liquid-glass-website/sitemap.xml
